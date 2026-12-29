@@ -1,0 +1,65 @@
+name: Build Signed Release APK for Amazon
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Dependencies & Add Android
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Generate App Icon & Splash Screen
+        run: |
+          npx capacitor-assets generate --android
+
+      - name: Configure Amazon Appstore Compatibility
+        run: |
+          # Hapus fitur hardware wajib yang sering memblokir perangkat Fire Tablet
+          sed -i 's/android.hardware.touchscreen"/android.hardware.touchscreen" android:required="false"/g' android/app/src/main/AndroidManifest.xml
+
+      - name: Build Unsigned Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+            - name: Decode Keystore & Sign Release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > release-key.jks
+          BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
+          $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-pass pass:"$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" --out Pembuat-Undangan-Cetak-Digital-Signed.apk app-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner verify Pembuat-Undangan-Cetak-Digital-Signed.apk
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pembuat-Undangan-Cetak-Digital-APK
+          path: Pembuat-Undangan-Cetak-Digital-Signed.apk
+
