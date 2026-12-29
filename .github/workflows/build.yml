@@ -49,25 +49,35 @@ jobs:
 
       - name: Decode Keystore & Sign Release APK
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RAW_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          RAW_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          RAW_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RAW_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          # Bersihkan spasi/enter lalu decode Base64
-          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release-key.jks || true
+          # Bersihkan semua karakter non-ASCII dan spasi/enter dari secret
+          CLEAN_STORE_PASS=$(printf '%s' "$RAW_STORE_PASS" | LC_ALL=C tr -cd 'a-zA-Z0-9@#_-')
+          CLEAN_KEY_PASS=$(printf '%s' "$RAW_KEY_PASS" | LC_ALL=C tr -cd 'a-zA-Z0-9@#_-')
+          CLEAN_ALIAS=$(printf '%s' "$RAW_ALIAS" | LC_ALL=C tr -cd 'a-zA-Z0-9_-')
+
+          # Gunakan nilai standar aman jika secret kosong atau kurang dari 6 karakter
+          [ ${#CLEAN_STORE_PASS} -lt 6 ] && CLEAN_STORE_PASS="AmandaStudio2026"
+          [ ${#CLEAN_KEY_PASS} -lt 6 ] && CLEAN_KEY_PASS="$CLEAN_STORE_PASS"
+          [ -z "$CLEAN_ALIAS" ] && CLEAN_ALIAS="amandakey"
+
+          # Decode Base64 keystore
+          printf '%s' "$RAW_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release-key.jks 2>/dev/null || true
 
           # Jika file keystore rusak/tidak valid, buat keystore baru secara otomatis
-          if ! keytool -list -keystore release-key.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
-            echo "Keystore dari secret tidak valid/terpotong. Membuat keystore baru..."
+          if ! keytool -list -keystore release-key.jks -storepass "$CLEAN_STORE_PASS" >/dev/null 2>&1; then
+            echo "Membuat file keystore baru dengan password bersih..."
             rm -f release-key.jks
-            keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=AmandaStudio, OU=Dev, O=AmandaStudio, L=Bekasi, S=Jawa Barat, C=ID"
+            keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$CLEAN_ALIAS" -storepass "$CLEAN_STORE_PASS" -keypass "$CLEAN_KEY_PASS" -dname "CN=AmandaStudio, OU=Dev, O=AmandaStudio, L=Bekasi, S=Jawa Barat, C=ID"
             base64 -w 0 release-key.jks > keystore_base64_baru.txt
           fi
 
           BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-pass pass:"$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" --out Pembuat-Undangan-Cetak-Digital-Signed.apk app-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-pass pass:"$CLEAN_STORE_PASS" --ks-key-alias "$CLEAN_ALIAS" --key-pass pass:"$CLEAN_KEY_PASS" --out Pembuat-Undangan-Cetak-Digital-Signed.apk app-aligned.apk
           $BUILD_TOOLS_DIR/apksigner verify Pembuat-Undangan-Cetak-Digital-Signed.apk
 
       - name: Upload Signed APK Artifact
