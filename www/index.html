@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pembuat Undangan Cetak &amp; Digital - AmandaStudio</title>
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #e2e8f0;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      padding: 20px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .app-header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .marquee-bar {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1px solid #bae6fd;
+    }
+
+    .marquee-bar span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 18s linear infinite;
+      font-weight: 500;
+    }
+
+    @keyframes marquee {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-100%, 0); }
+    }
+
+    .page {
+      display: none;
+      padding: 20px 16px 32px;
+      flex: 1;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 4px;
+    }
+
+    .menu-box {
+      border-radius: var(--radius);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      border: 1.5px solid transparent;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      min-height: 146px;
+    }
+
+    .menu-box:active {
+      transform: scale(0.96);
+    }
+
+    .menu-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      margin-bottom: 11px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .menu-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    .menu-sub {
+      font-size: 0.72rem;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    .box-1 { background: #ffe4e6; border-color: #fecdd3; }
+    .box-2 { background: #fef3c7; border-color: #fde68a; }
+    .box-3 { background: #dcfce7; border-color: #bbf7d0; }
+    .box-4 { background: #e0f2fe; border-color: #bae6fd; }
+    .box-5 { background: #f3e8ff; border-color: #e9d5ff; }
+    .box-6 { background: #ffedd5; border-color: #fed7aa; }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .btn-back {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-section {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-section h3 {
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      margin-top: 4px;
+    }
+
+    .btn-success {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .theme-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .theme-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .theme-btn.active {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .canvas-wrapper {
+      background: #cbd5e1;
+      padding: 10px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      background: #ffffff;
+    }
+
+    .guest-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .guest-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .guest-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini-wa {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini-img {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #canvasPreview, #canvasPreview * { visibility: visible; }
+      #canvasPreview {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="app-header">
+    <h1>Pembuat Undangan Cetak &amp; Digital</h1>
+  </header>
+
+  <div class="marquee-bar">
+    <span>✨ Desain Undangan Dengan Foto Transparan, QR Code Lokasi Maps &amp; Simpan Draf — Dikembangkan oleh AmandaStudio</span>
+  </div>
+
+  <!-- HALAMAN 1: HOME -->
+  <main id="page-home" class="page active">
+    <div class="home-grid">
+      <div class="menu-box box-1" onclick="openEditor('Pernikahan / Walimah')">
+        <div class="menu-icon">💍</div>
+        <div class="menu-title">Undangan Pernikahan</div>
+        <div class="menu-sub">Walimah &amp; Resepsi</div>
+      </div>
+
+      <div class="menu-box box-2" onclick="openEditor('Ulang Tahun')">
+        <div class="menu-icon">🎂</div>
+        <div class="menu-title">Undangan Ulang Tahun</div>
+        <div class="menu-sub">Anak &amp; Dewasa</div>
+      </div>
+
+      <div class="menu-box box-3" onclick="openEditor('Khitanan')">
+        <div class="menu-icon">🕌</div>
+        <div class="menu-title">Khitanan &amp; Syukuran</div>
+        <div class="menu-sub">Walimatul Khitan &amp; Doa</div>
+      </div>
+
+      <div class="menu-box box-4" onclick="openEditor('Rapat / Seminar / Dinas')">
+        <div class="menu-icon">📋</div>
+        <div class="menu-title">Acara Resmi &amp; Rapat</div>
+        <div class="menu-sub">Seminar &amp; Dinas</div>
+      </div>
+
+      <div class="menu-box box-5" onclick="showPage('page-guests')">
+        <div class="menu-icon">📲</div>
+        <div class="menu-title">Kirim Tamu Massal</div>
+        <div class="menu-sub">Unduh Gambar &amp; Teks WA</div>
+      </div>
+
+      <div class="menu-box box-6" onclick="showPage('page-checklist')">
+        <div class="menu-icon">✅</div>
+        <div class="menu-title">Ceklist Persiapan</div>
+        <div class="menu-sub">Target &amp; Perlengkapan</div>
+      </div>
+    </div>
+  </main>
+  <!-- HALAMAN 2: FORM EDITOR -->
+  <section id="page-editor" class="page">
+    <div class="top-nav">
+      <button type="button" class="btn-back" onclick="showPage('page-home')">← Kembali</button>
+      <button type="button" class="btn-reset" onclick="resetCurrentCategory()">Reset Template</button>
+    </div>
+
+    <div class="card-section" style="padding:12px; background:#f0f9ff; border-color:#bae6fd;">
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" style="margin:0; padding:10px; font-size:0.83rem;" onclick="saveAsDraft()">💾 Simpan Draf</button>
+        <button type="button" class="btn-secondary" style="margin:0; padding:10px; font-size:0.83rem;" onclick="toggleDraftList()">📂 Buka Draf (<span id="draftCount">0</span>)</button>
+      </div>
+      <div id="draftListBox" style="display:none; margin-top:10px; border-top:1px dashed #93c5fd; padding-top:8px;"></div>
+    </div>
+
+    <div class="card-section">
+      <h3>1. Jenis &amp; Identitas Acara</h3>
+      <div class="form-group">
+        <label for="kategori">Kategori Acara</label>
+        <select id="kategori" class="form-control" onchange="applyCategoryPreset(this.value, true)">
+          <option value="Pernikahan / Walimah">Pernikahan / Walimah</option>
+          <option value="Ulang Tahun">Ulang Tahun</option>
+          <option value="Khitanan">Khitanan</option>
+          <option value="Syukuran / Aqiqah">Syukuran / Aqiqah</option>
+          <option value="Rapat / Seminar / Dinas">Rapat / Seminar / Dinas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tamu">Kepada Yth (Tamu Default)</label>
+        <input type="text" id="tamu" class="form-control" value="Bapak/Ibu/Saudara/i" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label for="salam">Salam Pembuka</label>
+        <input type="text" id="salam" class="form-control" value="Assalamu'alaikum Warahmatullahi Wabarakatuh" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label for="pengantar">Kalimat Pengantar Undangan</label>
+        <textarea id="pengantar" class="form-control" oninput="saveData()">Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami:</textarea>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <h3 id="sec2Title">2. Data Kedua Mempelai</h3>
+      <div class="form-group">
+        <label id="lblNamaUtama" for="namaUtama">Nama Kedua Mempelai</label>
+        <input type="text" id="namaUtama" class="form-control" value="Nadia Putri &amp; Rizky Pratama" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label id="lblKeluarga" for="keluarga">Nama Orang Tua Kedua Mempelai</label>
+        <textarea id="keluarga" class="form-control" oninput="saveData()">Putri Bpk. H. Ahmad &amp; Ibu Hj. Siti | Putra Bpk. Hendra &amp; Ibu Dewi</textarea>
+      </div>
+
+      <!-- INPUT FOTO LATAR BELAKANG TRANSPARAN -->
+      <div id="photoUploadBox" class="form-group" style="margin-top:12px; padding:12px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:12px;">
+        <label for="bgPhotoInput" style="color:#0284c7;">🖼️ Foto Latar Belakang Kartu (Transparan)</label>
+        <input type="file" id="bgPhotoInput" accept="image/*" class="form-control" style="padding:7px; font-size:0.82rem;" onchange="handleBgPhotoUpload(event)" />
+        <div id="bgPhotoControls" style="display:none; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.78rem; font-weight:600; color:#334155;">Transparansi Foto: <span id="opacityVal">25</span>%</span>
+            <button type="button" class="btn-reset" style="padding:4px 10px; font-size:0.75rem;" onclick="removeBgPhoto()">Hapus Foto</button>
+          </div>
+          <input type="range" id="bgPhotoOpacity" min="10" max="65" value="25" style="width:100%; accent-color:#0284c7;" oninput="updateBgOpacity(this.value)" />
+        </div>
+      </div>
+    </div>
+    <div class="card-section">
+      <h3>3. Waktu &amp; Lokasi Pelaksanaan</h3>
+      <div class="form-group">
+        <label for="tanggal">Hari &amp; Tanggal</label>
+        <input type="text" id="tanggal" class="form-control" value="Minggu, 25 Oktober 2026" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label id="lblSesi1" for="sesi1">Jadwal Akad Nikah</label>
+        <input type="text" id="sesi1" class="form-control" value="Akad Nikah: 08.00 - 10.00 WIB" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label id="lblSesi2" for="sesi2">Jadwal Resepsi</label>
+        <input type="text" id="sesi2" class="form-control" value="Resepsi: 11.00 - 15.00 WIB" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label id="lblDresscode" for="dresscode">Dresscode / Catatan Tamu</label>
+        <input type="text" id="dresscode" class="form-control" value="Batik / Pakaian Sopan &amp; Rapi" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label id="lblTempat" for="tempat">Nama Gedung / Lokasi Resepsi</label>
+        <input type="text" id="tempat" class="form-control" value="Gedung Serbaguna Graha Melati" oninput="saveData()" />
+      </div>
+      <div class="form-group">
+        <label for="alamat">Alamat Lengkap Lokasi</label>
+        <textarea id="alamat" class="form-control" oninput="saveData()">Jl. Merdeka Raya No. 45, Tambun Utara, Kab. Bekasi</textarea>
+      </div>
+      <div class="form-group">
+        <label for="maps">Link Google Maps (Opsional)</label>
+        <input type="text" id="maps" class="form-control" placeholder="https://google.com..." oninput="saveData()" />
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:6px; background:#f0f9ff; padding:10px; border-radius:10px; border:1px solid #bae6fd;">
+        <input type="checkbox" id="showQrMaps" checked onchange="saveData()" style="width:18px; height:18px; accent-color:#0284c7;" />
+        <label for="showQrMaps" style="margin:0; cursor:pointer; color:#0369a1;">Tampilkan QR Code Lokasi Maps pada Kartu Undangan</label>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <h3>4. Penutup &amp; Pengundang</h3>
+      <div class="form-group">
+        <label for="penutup">Kalimat Penutup</label>
+        <textarea id="penutup" class="form-control" oninput="saveData()">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</textarea>
+      </div>
+      <div class="form-group">
+        <label id="lblHormatKami" for="hormatKami">Hormat Kami / Turut Mengundang</label>
+        <input type="text" id="hormatKami" class="form-control" value="Kel. Bpk. H. Ahmad &amp; Kel. Bpk. Hendra" oninput="saveData()" />
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="openPreview()">🎨 Lihat Desain Kartu &amp; Bagikan</button>
+  </section>
+    <!-- HALAMAN 3: PRATINJAU KARTU & SHARE -->
+  <section id="page-preview" class="page">
+    <div class="top-nav">
+      <button type="button" class="btn-back" onclick="showPage('page-editor')">← Edit Data</button>
+      <button type="button" class="btn-back" onclick="showPage('page-home')">🏠 Beranda</button>
+    </div>
+
+    <div class="card-section">
+      <h3>1. Pilih Model Huruf (15 Font Undangan)</h3>
+      <div class="form-group">
+        <select id="fontStyleSelect" class="form-control" onchange="changeFontStyle(this.value)">
+          <option value="kaligrafi">1. ✒️ Kaligrafi Sambung (Undangan Spesial)</option>
+          <option value="klasik">2. 🏛️ Klasik Mewah (Serif Elegan)</option>
+          <option value="miring">3. 📜 Kaligrafi Miring (Anggun &amp; Puitis)</option>
+          <option value="modern">4. ✨ Modern Bersih (Rapi &amp; Tegas)</option>
+          <option value="royal">5. 👑 Royal Kapital (Gaya VIP Hotel)</option>
+          <option value="santai">6. 🎈 Tulis Tangan Santai (Ulang Tahun)</option>
+          <option value="wedding_script">7. 💍 Wedding Script Halus (Romantis)</option>
+          <option value="islami_serif">8. 🕌 Islami Klasik (Walimah &amp; Khitan)</option>
+          <option value="editorial">9. 📰 Editorial Majalah (Tinggi &amp; Ramping)</option>
+          <option value="monogram">10. ⚜️ Monogram Aristokrat (Tebal Berwibawa)</option>
+          <option value="minimal_light">11. 🕊️ Minimalis Tipis (Estetik Modern)</option>
+          <option value="vintage">12. 🕰️ Vintage Retro (Klasik Hangat)</option>
+          <option value="formal_dinas">13. 📋 Formal Kedinasan (Rapat &amp; Seminar)</option>
+          <option value="pesta_ceria">14. 🎉 Pesta Ceria Tebal (Ulang Tahun Anak)</option>
+          <option value="puisi_halus">15. 🌸 Puisi Lembut (Syukuran &amp; Aqiqah)</option>
+        </select>
+      </div>
+
+      <h3>2. Pilih Warna Desain (10 Tema)</h3>
+      <div class="theme-selector" style="grid-template-columns: repeat(2, 1fr); max-height: 195px; overflow-y: auto; padding-right: 2px;">
+        <button type="button" class="theme-btn active" id="btn-theme-gold" onclick="setTheme('gold')">✨ Klasik Emas</button>
+        <button type="button" class="theme-btn" id="btn-theme-blue" onclick="setTheme('blue')">💎 Biru Elegan</button>
+        <button type="button" class="theme-btn" id="btn-theme-green" onclick="setTheme('green')">🌿 Hijau Islami</button>
+        <button type="button" class="theme-btn" id="btn-theme-rose" onclick="setTheme('rose')">🌸 Rose Gold</button>
+        <button type="button" class="theme-btn" id="btn-theme-purple" onclick="setTheme('purple')">👑 Royal Ungu</button>
+        <button type="button" class="theme-btn" id="btn-theme-darkgold" onclick="setTheme('darkgold')">🖤 Hitam Emas VIP</button>
+        <button type="button" class="theme-btn" id="btn-theme-rustic" onclick="setTheme('rustic')">🤎 Cokelat Rustic</button>
+        <button type="button" class="theme-btn" id="btn-theme-tosca" onclick="setTheme('tosca')">🌊 Tosca Modern</button>
+        <button type="button" class="theme-btn" id="btn-theme-maroon" onclick="setTheme('maroon')">❤️ Merah Maroon</button>
+        <button type="button" class="theme-btn" id="btn-theme-minimal" onclick="setTheme('minimal')">🤍 Putih Minimalis</button>
+      </div>
+
+      <h3>3. Upload Bingkai / Frame Sendiri (Opsional)</h3>
+      <div class="form-group" style="padding:10px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:12px;">
+        <input type="file" id="customFrameInput" accept="image/*" class="form-control" style="padding:7px; font-size:0.8rem;" onchange="handleCustomFrameUpload(event)" />
+        <div id="customFrameControls" style="display:none; margin-top:8px; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.78rem; color:#15803d; font-weight:600;">✅ Bingkai kustom aktif</span>
+          <button type="button" class="btn-reset" style="padding:4px 10px; font-size:0.75rem;" onclick="removeCustomFrame()">Hapus Bingkai</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="canvasPreview" width="800" height="1220"></canvas>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="shareOrDownloadImage()">📤 Bagikan / Simpan Gambar (PNG)</button>
+      <button type="button" class="btn-success" onclick="shareWhatsApp()">📲 Kirim Teks Undangan ke WhatsApp</button>
+      <button type="button" class="btn-secondary" onclick="copyInvitationText()">📋 Salin Teks Undangan</button>
+      <button type="button" class="btn-secondary" onclick="window.print()">🖨 Cetak Undangan (Print / PDF)</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4: KIRIM TAMU MASSAL -->
+  <section id="page-guests" class="page">
+    <div class="top-nav">
+      <button type="button" class="btn-back" onclick="showPage('page-home')">← Kembali</button>
+    </div>
+
+    <div class="card-section">
+      <h3>Daftar Tamu Massal</h3>
+      <div class="form-group">
+        <label for="guestListInput">Masukkan Daftar Nama Tamu (1 nama per baris, otomatis tersimpan)</label>
+        <textarea id="guestListInput" class="form-control" rows="6" placeholder="Contoh:&#10;Bpk. Budi Santoso &amp; Keluarga&#10;Ibu Siti Aminah&#10;Rekan Kerja PT Maju Jaya" oninput="saveGuests()"></textarea>
+      </div>
+      <button type="button" class="btn-primary" onclick="renderGuestButtons()">✨ Tampilkan Tombol Kirim &amp; Unduh Per Tamu</button>
+      <div id="guestResults"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 5: CEKLIST PERSIAPAN -->
+  <section id="page-checklist" class="page">
+    <div class="top-nav">
+      <button type="button" class="btn-back" onclick="showPage('page-home')">← Kembali</button>
+    </div>
+
+    <div class="card-section">
+      <h3>Ceklist Persiapan Acara</h3>
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Aplikasi ini dikembangkan oleh <strong>AmandaStudio</strong>
+  </footer>
+</div>
+<script>
+  let currentTheme = 'gold';
+  let bgPhotoDataUrl = '';
+
+  let currentFont = 'kaligrafi';
+  let customFrameDataUrl = '';
+
+  const themePalettes = {
+    gold:     { bg1: '#fffbeb', bg2: '#fef3c7', border: '#b45309', accent: '#92400e', text: '#292524', cardBg: 'rgba(255,255,255,0.84)' },
+    blue:     { bg1: '#f0f9ff', bg2: '#e0f2fe', border: '#0284c7', accent: '#0369a1', text: '#0f172a', cardBg: 'rgba(255,255,255,0.84)' },
+    green:    { bg1: '#f0fdf4', bg2: '#dcfce7', border: '#15803d', accent: '#166534', text: '#14532d', cardBg: 'rgba(255,255,255,0.84)' },
+    rose:     { bg1: '#fff1f2', bg2: '#ffe4e6', border: '#be123c', accent: '#9f1239', text: '#4c0519', cardBg: 'rgba(255,255,255,0.84)' },
+    purple:   { bg1: '#faf5ff', bg2: '#f3e8ff', border: '#7e22ce', accent: '#6b21a8', text: '#3b0764', cardBg: 'rgba(255,255,255,0.84)' },
+    darkgold: { bg1: '#1e293b', bg2: '#0f172a', border: '#eab308', accent: '#facc15', text: '#f8fafc', cardBg: 'rgba(15,23,42,0.82)' },
+    rustic:   { bg1: '#fdf8f6', bg2: '#f2e8e5', border: '#78350f', accent: '#713f12', text: '#451a03', cardBg: 'rgba(255,255,255,0.84)' },
+    tosca:    { bg1: '#f0fdfa', bg2: '#ccfbf1', border: '#0f766e', accent: '#115e59', text: '#134e4a', cardBg: 'rgba(255,255,255,0.84)' },
+    maroon:   { bg1: '#fef2f2', bg2: '#fee2e2', border: '#991b1b', accent: '#7f1d1d', text: '#450a0a', cardBg: 'rgba(255,255,255,0.84)' },
+    minimal:  { bg1: '#ffffff', bg2: '#f8fafc', border: '#475569', accent: '#1e293b', text: '#334155', cardBg: 'rgba(248,250,252,0.9)' }
+  };
+
+  const fontPresets = {
+    kaligrafi:      { title: 'bold 23px Georgia, serif', main: 'italic bold 42px "Brush Script MT", "Lucida Calligraphy", cursive', script: 'italic bold 23px "Brush Script MT", Georgia, cursive', body: '20px Georgia, serif' },
+    klasik:         { title: 'bold 23px Georgia, serif', main: 'bold 35px Georgia, "Times New Roman", serif', script: 'italic bold 21px Georgia, serif', body: '20px Georgia, serif' },
+    miring:         { title: 'italic bold 24px Georgia, serif', main: 'italic bold 37px Georgia, serif', script: 'italic 22px Georgia, serif', body: 'italic 20px Georgia, serif' },
+    modern:         { title: 'bold 22px "Segoe UI", Roboto, sans-serif', main: 'bold 34px "Segoe UI", Roboto, sans-serif', script: '600 20px "Segoe UI", Roboto, sans-serif', body: '19px "Segoe UI", Roboto, sans-serif' },
+    royal:          { title: 'bold 24px "Times New Roman", serif', main: 'bold 34px "Times New Roman", serif', script: 'bold 20px "Times New Roman", serif', body: '19px "Times New Roman", serif', upper: true },
+    santai:         { title: 'bold 23px "Comic Sans MS", cursive, sans-serif', main: 'bold 36px "Comic Sans MS", cursive, sans-serif', script: 'bold 21px "Comic Sans MS", cursive, sans-serif', body: '19px "Comic Sans MS", cursive, sans-serif' },
+    wedding_script: { title: 'italic 22px Georgia, serif', main: 'italic 44px "Snell Roundhand", "Brush Script MT", cursive', script: 'italic 22px Georgia, serif', body: '19px Georgia, serif' },
+    islami_serif:   { title: 'bold 23px "Palatino Linotype", "Book Antiqua", Palatino, serif', main: 'bold 37px "Palatino Linotype", "Book Antiqua", Palatino, serif', script: 'italic bold 22px "Palatino Linotype", serif', body: '20px "Palatino Linotype", serif' },
+    editorial:      { title: '600 21px "Trebuchet MS", sans-serif', main: 'italic bold 38px "Times New Roman", Georgia, serif', script: '600 20px "Trebuchet MS", sans-serif', body: '19px "Trebuchet MS", sans-serif' },
+    monogram:       { title: '900 23px Georgia, serif', main: '900 36px "Times New Roman", Georgia, serif', script: 'bold 21px Georgia, serif', body: '500 19px Georgia, serif', upper: true },
+    minimal_light:  { title: '300 22px "Segoe UI", Helvetica, sans-serif', main: '300 36px "Segoe UI", Helvetica, sans-serif', script: 'italic 20px Georgia, serif', body: '300 19px "Segoe UI", Helvetica, sans-serif' },
+    vintage:        { title: 'bold 22px "Courier New", Courier, monospace', main: 'bold 33px "Courier New", Courier, monospace', script: 'italic bold 20px "Courier New", monospace', body: '18px "Courier New", Courier, monospace' },
+    formal_dinas:   { title: 'bold 22px Arial, Helvetica, sans-serif', main: 'bold 32px Arial, Helvetica, sans-serif', script: 'bold 20px Arial, Helvetica, sans-serif', body: '19px Arial, Helvetica, sans-serif' },
+    pesta_ceria:    { title: '900 24px "Trebuchet MS", Verdana, sans-serif', main: '900 36px "Trebuchet MS", Verdana, sans-serif', script: 'bold 21px "Trebuchet MS", sans-serif', body: '600 19px "Trebuchet MS", sans-serif' },
+    puisi_halus:    { title: 'italic 23px "Palatino Linotype", Georgia, serif', main: 'italic 39px "Lucida Calligraphy", "Palatino Linotype", Georgia, serif', script: 'italic 21px Georgia, serif', body: 'italic 19px "Palatino Linotype", Georgia, serif' }
+  };
+
+  function changeFontStyle(val) {
+    currentFont = val;
+    saveData();
+    drawCard();
+  }
+
+  function handleCustomFrameUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement('canvas');
+        c.width = 800;
+        c.height = 1220;
+        c.getContext('2d').drawImage(img, 0, 0, 800, 1220);
+        customFrameDataUrl = c.toDataURL('image/png');
+        document.getElementById('customFrameControls').style.display = 'flex';
+        saveData();
+        drawCard();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeCustomFrame() {
+    customFrameDataUrl = '';
+    document.getElementById('customFrameInput').value = '';
+    document.getElementById('customFrameControls').style.display = 'none';
+    saveData();
+    drawCard();
+  }
+
+
+  const fieldIds = ['kategori', 'tamu', 'salam', 'pengantar', 'namaUtama', 'keluarga', 'tanggal', 'sesi1', 'sesi2', 'dresscode', 'tempat', 'alamat', 'maps', 'penutup', 'hormatKami'];
+
+  const categoryPresets = {
+    'Pernikahan / Walimah': {
+      theme: 'gold',
+      labels: {
+        sec2: '2. Data Kedua Mempelai',
+        namaUtama: 'Nama Kedua Mempelai',
+        keluarga: 'Nama Orang Tua Kedua Mempelai',
+        sesi1: 'Jadwal Akad Nikah',
+        sesi2: 'Jadwal Resepsi',
+        dresscode: 'Dresscode / Catatan Tamu',
+        tempat: 'Nama Gedung / Lokasi Resepsi',
+        hormatKami: 'Hormat Kami / Turut Mengundang'
+      },
+      values: {
+        tamu: 'Bapak/Ibu/Saudara/i',
+        salam: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+        pengantar: 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami:',
+        namaUtama: 'Nadia Putri & Rizky Pratama',
+        keluarga: 'Putri Bpk. H. Ahmad & Ibu Hj. Siti | Putra Bpk. Hendra & Ibu Dewi',
+        tanggal: 'Minggu, 25 Oktober 2026',
+        sesi1: 'Akad Nikah: 08.00 - 10.00 WIB',
+        sesi2: 'Resepsi: 11.00 - 15.00 WIB',
+        dresscode: 'Batik / Pakaian Sopan & Rapi',
+        tempat: 'Gedung Serbaguna Graha Melati',
+        alamat: 'Jl. Merdeka Raya No. 45, Tambun Utara, Kab. Bekasi',
+        maps: '',
+        penutup: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.',
+        hormatKami: 'Kel. Bpk. H. Ahmad & Kel. Bpk. Hendra'
+      }
+    },
+    'Ulang Tahun': {
+      theme: 'blue',
+      labels: {
+        sec2: '2. Data Yang Berulang Tahun',
+        namaUtama: 'Nama & Usia yang Berulang Tahun',
+        keluarga: 'Nama Orang Tua / Tuan Rumah',
+        sesi1: 'Jam Mulai Acara',
+        sesi2: 'Acara Potong Kue & Hiburan',
+        dresscode: 'Tema Pakaian / Dresscode Pesta',
+        tempat: 'Nama Tempat / Kafe / Rumah',
+        hormatKami: 'Yang Mengundang'
+      },
+      values: {
+        tamu: 'Teman-Teman & Sahabat Tersayang',
+        salam: 'Halo Sahabat & Teman-Teman!',
+        pengantar: 'Dengan penuh keceriaan, kami mengundang kehadiran teman-teman dan saudara untuk memeriahkan acara ulang tahun:',
+        namaUtama: 'Alya Putri Zahra (Ke-7 Tahun)',
+        keluarga: 'Putri tercinta dari Bpk. Dimas & Ibu Rina',
+        tanggal: 'Sabtu, 14 November 2026',
+        sesi1: 'Mulai Acara: 15.00 WIB - Selesai',
+        sesi2: 'Tiup Lilin & Potong Kue: 16.00 WIB',
+        dresscode: 'Dresscode: Nuansa Biru / Bebas Rapi',
+        tempat: 'Kediaman Keluarga / Kafe Taman Ceria',
+        alamat: 'Perumahan Griya Asri Blok C2 No. 12, Bekasi',
+        maps: '',
+        penutup: 'Kehadiran serta doa dari teman-teman semua akan membuat hari spesial ini terasa jauh lebih berkesan dan penuh kebahagiaan.',
+        hormatKami: 'Kel. Bpk. Dimas & Ibu Rina'
+      }
+    },
+    'Khitanan': {
+      theme: 'green',
+      labels: {
+        sec2: '2. Data Putra yang Dikhitan',
+        namaUtama: 'Nama Putra yang Dikhitan',
+        keluarga: 'Nama Orang Tua / Shohibul Hajat',
+        sesi1: 'Jadwal Doa Bersama & Syukuran',
+        sesi2: 'Jadwal Ramah Tamah Tamu',
+        dresscode: 'Dresscode / Catatan',
+        tempat: 'Kediaman / Lokasi Acara',
+        hormatKami: 'Hormat Kami / Shohibul Hajat'
+      },
+      values: {
+        tamu: 'Bapak/Ibu/Saudara/i',
+        salam: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+        pengantar: 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan tasyakuran walimatul khitan putra kami:',
+        namaUtama: 'Muhammad Al-Fatih',
+        keluarga: 'Putra dari Bpk. Fajar Sidik & Ibu Nurul Hidayah',
+        tanggal: 'Minggu, 06 Desember 2026',
+        sesi1: 'Doa Bersama & Syukuran: 09.00 - 11.00 WIB',
+        sesi2: 'Ramah Tamah: 11.00 - 14.00 WIB',
+        dresscode: 'Busana Muslim / Koko & Batik',
+        tempat: 'Kediaman Bpk. Fajar Sidik',
+        alamat: 'Kp. Karang Satria RT 03/05, Tambun Utara, Bekasi',
+        maps: '',
+        penutup: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu bagi putra kami agar menjadi anak yang sholeh.',
+        hormatKami: 'Kel. Bpk. Fajar Sidik & Ibu Nurul Hidayah'
+      }
+    },
+    'Syukuran / Aqiqah': {
+      theme: 'green',
+      labels: {
+        sec2: '2. Data Anak / Acara Syukuran',
+        namaUtama: 'Nama Anak / Judul Syukuran',
+        keluarga: 'Nama Orang Tua / Tuan Rumah',
+        sesi1: 'Waktu Pembacaan Doa / Marhaban',
+        sesi2: 'Waktu Ramah Tamah',
+        dresscode: 'Catatan Acara',
+        tempat: 'Tempat Pelaksanaan',
+        hormatKami: 'Hormat Kami'
+      },
+      values: {
+        tamu: 'Bapak/Ibu/Saudara/i',
+        salam: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+        pengantar: 'Puji syukur ke hadirat Allah SWT atas kelahiran putra/putri kami. Kami mengundang Bapak/Ibu/Saudara/i pada acara tasyakuran aqiqah:',
+        namaUtama: 'Zaydan Ibrahim Al-Ghifari',
+        keluarga: 'Putra dari Bpk. Hendri & Ibu Maya',
+        tanggal: 'Minggu, 20 Desember 2026',
+        sesi1: 'Pembacaan Doa & Aqiqah: 10.00 - 11.30 WIB',
+        sesi2: 'Ramah Tamah: 11.30 - 13.30 WIB',
+        dresscode: 'Pakaian Muslim / Bebas Sopan',
+        tempat: 'Kediaman Kel. Bpk. Hendri',
+        alamat: 'Jl. Melati Indah No. 18, Bekasi',
+        maps: '',
+        penutup: 'Atas kehadiran serta doa restu yang diberikan untuk buah hati kami, kami ucapkan terima kasih yang sebesar-besarnya.',
+        hormatKami: 'Kel. Bpk. Hendri & Ibu Maya'
+      }
+    },
+    'Rapat / Seminar / Dinas': {
+      theme: 'blue',
+      labels: {
+        sec2: '2. Agenda & Penyelenggara Resmi',
+        namaUtama: 'Judul Rapat / Tema Seminar / Agenda',
+        keluarga: 'Instansi / Panitia Penyelenggara',
+        sesi1: 'Waktu Pelaksanaan',
+        sesi2: 'Pokok Bahasan / Susunan Acara',
+        dresscode: 'Pakaian / Perlengkapan Peserta',
+        tempat: 'Ruang Rapat / Gedung / Link Meeting',
+        hormatKami: 'Penanggung Jawab / Panitia'
+      },
+      values: {
+        tamu: 'Yth. Bapak/Ibu Pengurus & Anggota',
+        salam: 'Dengan hormat,',
+        pengantar: 'Sehubungan dengan akan dilaksanakannya agenda koordinasi dan musyawarah kerja, kami mengharap kehadiran Bapak/Ibu/Saudara/i pada:',
+        namaUtama: 'Rapat Koordinasi Program Kerja & Evaluasi',
+        keluarga: 'Panitia Pelaksana / Pengurus Wilayah',
+        tanggal: 'Sabtu, 28 November 2026',
+        sesi1: 'Pukul: 09.00 - 12.00 WIB',
+        sesi2: 'Agenda: Pembahasan Program & Tanya Jawab',
+        dresscode: 'Seragam / Batik Resmi & Membawa Catatan',
+        tempat: 'Aula Ruang Rapat Utama Lt. 2',
+        alamat: 'Jl. Raya Perjuangan No. 10, Bekasi',
+        maps: '',
+        penutup: 'Mengingat pentingnya agenda tersebut, kami sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja samanya kami ucapkan terima kasih.',
+        hormatKami: 'Ketua Panitia & Sekretaris'
+      }
+    }
+  };
+  function togglePhotoBoxVisibility(kategoriName) {
+    const box = document.getElementById('photoUploadBox');
+    if (!box) return;
+    const allowed = ['Pernikahan / Walimah', 'Ulang Tahun', 'Khitanan'];
+    box.style.display = allowed.includes(kategoriName) ? 'block' : 'none';
+  }
+
+  function handleBgPhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const tempCanvas = document.createElement('canvas');
+        const maxDim = 900;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round(h * maxDim / w);
+            w = maxDim;
+          } else {
+            w = Math.round(w * maxDim / h);
+            h = maxDim;
+          }
+        }
+        tempCanvas.width = w;
+        tempCanvas.height = h;
+        tempCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        bgPhotoDataUrl = tempCanvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById('bgPhotoControls').style.display = 'block';
+        saveData();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateBgOpacity(val) {
+    document.getElementById('opacityVal').textContent = val;
+    saveData();
+  }
+
+  function removeBgPhoto() {
+    bgPhotoDataUrl = '';
+    document.getElementById('bgPhotoInput').value = '';
+    document.getElementById('bgPhotoControls').style.display = 'none';
+    saveData();
+  }
+  const defaultChecklist = [
+    { text: "Menentukan tanggal, jam & lokasi acara", done: false },
+    { text: "Menyusun daftar nama tamu undangan", done: false },
+    { text: "Melengkapi format teks & desain kartu undangan", done: false },
+    { text: "Menyiapkan titik lokasi Google Maps", done: false },
+    { text: "Menyiapkan konsumsi, dekorasi & souvenir", done: false },
+    { text: "Mengirim gambar & teks undangan H-7 dan H-1", done: false }
+  ];
+
+  function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo(0, 0);
+    if (pageId === 'page-guests') renderGuestButtons();
+    if (pageId === 'page-checklist') renderChecklist();
+    if (pageId === 'page-editor') updateDraftCount();
+  }
+
+  function applyLabelsOnly(kategoriName) {
+    const preset = categoryPresets[kategoriName] || categoryPresets['Pernikahan / Walimah'];
+    document.getElementById('sec2Title').textContent = preset.labels.sec2;
+    document.getElementById('lblNamaUtama').textContent = preset.labels.namaUtama;
+    document.getElementById('lblKeluarga').textContent = preset.labels.keluarga;
+    document.getElementById('lblSesi1').textContent = preset.labels.sesi1;
+    document.getElementById('lblSesi2').textContent = preset.labels.sesi2;
+    document.getElementById('lblDresscode').textContent = preset.labels.dresscode;
+    document.getElementById('lblTempat').textContent = preset.labels.tempat;
+    document.getElementById('lblHormatKami').textContent = preset.labels.hormatKami;
+    togglePhotoBoxVisibility(kategoriName);
+  }
+
+  function applyCategoryPreset(kategoriName, fillValues) {
+    const preset = categoryPresets[kategoriName] || categoryPresets['Pernikahan / Walimah'];
+    document.getElementById('kategori').value = kategoriName;
+    applyLabelsOnly(kategoriName);
+
+    if (fillValues) {
+      Object.keys(preset.values).forEach(key => {
+        const el = document.getElementById(key);
+        if (el) el.value = preset.values[key];
+      });
+      currentTheme = preset.theme;
+      saveData();
+    }
+  }
+
+  function openEditor(kategoriName) {
+    const saved = JSON.parse(localStorage.getItem('undangan_data_v1') || 'null');
+    if (saved && saved.kategori === kategoriName) {
+      applyLabelsOnly(kategoriName);
+    } else {
+      applyCategoryPreset(kategoriName, true);
+    }
+    showPage('page-editor');
+  }
+
+  function resetCurrentCategory() {
+    const currentKat = document.getElementById('kategori').value;
+    if (confirm('Kembalikan isi form ke contoh bawaan kategori "' + currentKat + '"?')) {
+      removeBgPhoto();
+      applyCategoryPreset(currentKat, true);
+    }
+  }
+
+  function saveData() {
+    const data = {};
+    fieldIds.forEach(id => data[id] = document.getElementById(id).value);
+    data.theme = currentTheme;
+    data.showQrMaps = document.getElementById('showQrMaps').checked;
+    data.bgPhoto = bgPhotoDataUrl;
+    data.bgOpacity = document.getElementById('bgPhotoOpacity').value;
+    try {
+      localStorage.setItem('undangan_data_v1', JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem('undangan_data_v1');
+    if (saved) {
+      const data = JSON.parse(saved);
+      fieldIds.forEach(id => {
+        if (data[id] !== undefined) document.getElementById(id).value = data[id];
+      });
+      if (data.theme) currentTheme = data.theme;
+      if (data.showQrMaps !== undefined) document.getElementById('showQrMaps').checked = data.showQrMaps;
+      if (data.bgPhoto) {
+        bgPhotoDataUrl = data.bgPhoto;
+        document.getElementById('bgPhotoControls').style.display = 'block';
+      }
+      if (data.bgOpacity) {
+        document.getElementById('bgPhotoOpacity').value = data.bgOpacity;
+        document.getElementById('opacityVal').textContent = data.bgOpacity;
+      }
+      applyLabelsOnly(data.kategori || 'Pernikahan / Walimah');
+    } else {
+      applyCategoryPreset('Pernikahan / Walimah', true);
+    }
+    const savedGuests = localStorage.getItem('undangan_guests_v1');
+    if (savedGuests) {
+      document.getElementById('guestListInput').value = savedGuests;
+    }
+    updateDraftCount();
+  }
+  function getDrafts() {
+    return JSON.parse(localStorage.getItem('undangan_drafts_list') || '[]');
+  }
+
+  function updateDraftCount() {
+    const el = document.getElementById('draftCount');
+    if (el) el.textContent = getDrafts().length;
+  }
+
+  function saveAsDraft() {
+    saveData();
+    const data = {};
+    fieldIds.forEach(id => data[id] = document.getElementById(id).value);
+    data.theme = currentTheme;
+    data.showQrMaps = document.getElementById('showQrMaps').checked;
+    data.bgPhoto = bgPhotoDataUrl;
+    data.bgOpacity = document.getElementById('bgPhotoOpacity').value;
+    data.savedAt = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    const drafts = getDrafts();
+    const title = (data.namaUtama || 'Tanpa Judul').trim();
+    const existingIdx = drafts.findIndex(d => d.namaUtama === title && d.kategori === data.kategori);
+
+    if (existingIdx >= 0) {
+      drafts[existingIdx] = data;
+    } else {
+      drafts.unshift(data);
+    }
+
+    try {
+      localStorage.setItem('undangan_drafts_list', JSON.stringify(drafts));
+      updateDraftCount();
+      renderDraftList();
+      alert('Draf "' + title + '" berhasil disimpan! Bisa dibuka & dilanjutkan kapan saja.');
+    } catch (e) {
+      alert('Penyimpanan penuh. Hapus beberapa draf lama terlebih dahulu.');
+    }
+  }
+
+  function toggleDraftList() {
+    const box = document.getElementById('draftListBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    renderDraftList();
+  }
+
+  function renderDraftList() {
+    const box = document.getElementById('draftListBox');
+    const drafts = getDrafts();
+    if (drafts.length === 0) {
+      box.innerHTML = '<p style="font-size:0.8rem; color:#64748b;">Belum ada draf tersimpan.</p>';
+      return;
+    }
+    box.innerHTML = drafts.map((d, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:6px;">
+        <div style="font-size:0.8rem; padding-right:6px;">
+          <strong>${d.namaUtama || 'Tanpa Nama'}</strong><br/>
+          <span style="color:#64748b; font-size:0.72rem;">${d.kategori} • ${d.savedAt}</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button type="button" class="btn-mini-img" onclick="loadDraft(${i})">Buka</button>
+          <button type="button" class="btn-reset" style="padding:5px 8px; font-size:0.75rem;" onclick="deleteDraft(${i})">Hapus</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadDraft(index) {
+    const drafts = getDrafts();
+    const d = drafts[index];
+    if (!d) return;
+    fieldIds.forEach(id => {
+      if (d[id] !== undefined) document.getElementById(id).value = d[id];
+    });
+    if (d.theme) currentTheme = d.theme;
+    if (d.showQrMaps !== undefined) document.getElementById('showQrMaps').checked = d.showQrMaps;
+    bgPhotoDataUrl = d.bgPhoto || '';
+    if (bgPhotoDataUrl) {
+      document.getElementById('bgPhotoControls').style.display = 'block';
+    } else {
+      document.getElementById('bgPhotoControls').style.display = 'none';
+    }
+    if (d.bgOpacity) {
+      document.getElementById('bgPhotoOpacity').value = d.bgOpacity;
+      document.getElementById('opacityVal').textContent = d.bgOpacity;
+    }
+    applyLabelsOnly(d.kategori || 'Pernikahan / Walimah');
+    saveData();
+    document.getElementById('draftListBox').style.display = 'none';
+    alert('Draf berhasil dimuat! Silakan lanjutkan pengisian.');
+  }
+
+  function deleteDraft(index) {
+    if (!confirm('Hapus draf undangan ini?')) return;
+    const drafts = getDrafts();
+    drafts.splice(index, 1);
+    localStorage.setItem('undangan_drafts_list', JSON.stringify(drafts));
+    updateDraftCount();
+    renderDraftList();
+  }
+    // GENERATOR QR CODE 100% OFFLINE
+  const MiniQR = (function() {
+    const EXP = new Array(256), LOG = new Array(256);
+    for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+    for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+    for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+
+    function glog(n) { return LOG[n]; }
+    function gexp(n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return EXP[n]; }
+
+    function Poly(num, shift) {
+      let offset = 0;
+      while (offset < num.length && num[offset] === 0) offset++;
+      this.num = new Array(num.length - offset + shift);
+      for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+      for (let i = num.length - offset; i < this.num.length; i++) this.num[i] = 0;
+    }
+    Poly.prototype.get = function(i) { return this.num[i]; };
+    Poly.prototype.len = function() { return this.num.length; };
+    Poly.prototype.mul = function(e) {
+      const num = new Array(this.len() + e.len() - 1).fill(0);
+      for (let i = 0; i < this.len(); i++)
+        for (let j = 0; j < e.len(); j++)
+          num[i + j] ^= gexp(glog(this.get(i)) + glog(e.get(j)));
+      return new Poly(num, 0);
+    };
+    Poly.prototype.mod = function(e) {
+      if (this.len() - e.len() < 0) return this;
+      const ratio = glog(this.get(0)) - glog(e.get(0));
+      const num = this.num.slice();
+      for (let i = 0; i < e.len(); i++) num[i] ^= gexp(glog(e.get(i)) + ratio);
+      return new Poly(num, 0).mod(e);
+    };
+
+    function getErrorCorrectPoly(ecLen) {
+      let a = new Poly([1], 0);
+      for (let i = 0; i < ecLen; i++) a = a.mul(new Poly([1, gexp(i)], 0));
+      return a;
+    }
+
+     const VER_CAP = JSON.parse("[0,17,32,53,78,106,134,154,192,230,271]");
+    const RS_BLOCKS = JSON.parse("[null,[26,19],[44,34],[70,55],[100,80],[134,108],[172,136],[196,156],[242,194],[292,232],[346,274]]");
+
+    function makeMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 1;
+      while (ver <= 10 && bytes.length > VER_CAP[ver]) ver++;
+      if (ver > 10) {
+        bytes.length = VER_CAP[10];
+        ver = 10;
+      }
+
+      const size = ver * 4 + 17;
+      const mod = Array.from({ length: size }, () => new Array(size).fill(null));
+
+      function placeFinder(r, c) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const on = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                       (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                       (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+            mod[rr][cc] = on;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(size - 7, 0);
+      placeFinder(0, size - 7);
+
+      if (ver >= 2) {
+        const pos = [6, size - 7];
+        for (const r of pos) {
+          for (const c of pos) {
+            if (mod[r][c] !== null) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                mod[r + dr][c + dc] = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              }
+            }
+          }
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        if (mod[i][6] === null) mod[i][6] = i % 2 === 0;
+        if (mod[6][i] === null) mod[6][i] = i % 2 === 0;
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          if (mod[8][i] === null) mod[8][i] = false;
+          if (mod[i][8] === null) mod[i][8] = false;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        if (mod[size - 1 - i][8] === null) mod[size - 1 - i][8] = false;
+        if (mod[8][size - 1 - i] === null) mod[8][size - 1 - i] = false;
+      }
+      mod[size - 8][8] = true;
+
+      const fmt = 0x77C4;
+      for (let i = 0; i < 15; i++) {
+        const bit = ((fmt >> i) & 1) === 1;
+        if (i < 6) mod[i][8] = bit;
+        else if (i < 8) mod[i + 1][8] = bit;
+        else mod[size - 15 + i][8] = bit;
+
+        if (i < 8) mod[8][size - 1 - i] = bit;
+        else if (i < 9) mod[8][15 - i] = bit;
+        else mod[8][15 - i - 1] = bit;
+      }
+
+      const [totalBytes, dataBytes] = RS_BLOCKS[ver];
+      const bits = [];
+      function pushBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      }
+      pushBits(4, 4);
+      pushBits(bytes.length, ver < 10 ? 8 : 16);
+      bytes.forEach(b => pushBits(b, 8));
+      pushBits(0, Math.min(4, dataBytes * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      let padIdx = 0;
+      while (bits.length < dataBytes * 8) {
+        pushBits(padIdx % 2 === 0 ? 0xEC : 0x11, 8);
+        padIdx++;
+      }
+
+      const dataWords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let w = 0;
+        for (let j = 0; j < 8; j++) w = (w << 1) | bits[i + j];
+        dataWords.push(w);
+      }
+
+      const ecCount = totalBytes - dataBytes;
+      const rsPoly = getErrorCorrectPoly(ecCount);
+      const rawPoly = new Poly(dataWords, rsPoly.len() - 1);
+      const modPoly = rawPoly.mod(rsPoly);
+      const ecWords = new Array(rsPoly.len() - 1).fill(0);
+      for (let i = 0; i < ecWords.length; i++) {
+        const modIdx = i + modPoly.len() - ecWords.length;
+        ecWords[i] = modIdx >= 0 ? modPoly.get(modIdx) : 0;
+      }
+
+      const allWords = dataWords.concat(ecWords);
+      let bitIdx = 0;
+      let inc = -1;
+      let row = size - 1;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        while (true) {
+          for (let c = 0; c < 2; c++) {
+            if (mod[row][col - c] === null) {
+              let dark = false;
+              if (bitIdx < allWords.length * 8) {
+                dark = ((allWords[Math.floor(bitIdx / 8)] >>> (7 - (bitIdx % 8))) & 1) === 1;
+              }
+              if ((row + col - c) % 2 === 0) dark = !dark;
+              mod[row][col - c] = dark;
+              bitIdx++;
+            }
+          }
+          row += inc;
+          if (row < 0 || size <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+      return mod;
+    }
+
+    return {
+      drawToCanvas(ctx, text, x, y, boxSize, fgColor) {
+        const matrix = makeMatrix(text);
+        const n = matrix.length;
+        const pad = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, boxSize, boxSize);
+        const cell = (boxSize - pad * 2) / n;
+        ctx.fillStyle = fgColor || '#000000';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c]) {
+              ctx.fillRect(x + pad + c * cell, y + pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+      }
+    };
+  })();
+  function getMapsQrUrl() {
+    const manualLink = document.getElementById('maps').value.trim();
+    if (manualLink) return manualLink;
+    const tempat = document.getElementById('tempat').value.trim();
+    const alamat = document.getElementById('alamat').value.trim();
+    const query = encodeURIComponent((tempat + ' ' + alamat).trim());
+    return 'https://google.com' + query;
+  }
+
+  function setTheme(theme) {
+    currentTheme = theme;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-theme-' + theme).classList.add('active');
+    saveData();
+    drawCard();
+  }
+
+  async function openPreview() {
+    saveData();
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById('btn-theme-' + currentTheme);
+    if (activeBtn) activeBtn.classList.add('active');
+    showPage('page-preview');
+    await drawCard();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, currentY);
+        line = words[n] + ' ';
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY + lineHeight;
+  }
+  async function drawCard(customGuestName = null) {
+    const canvas = document.getElementById('canvasPreview');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const pal = themePalettes[currentTheme] || themePalettes.gold;
+    const fnt = fontPresets[currentFont] || fontPresets.kaligrafi;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, pal.bg1);
+    grad.addColorStop(1, pal.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (bgPhotoDataUrl) {
+      await new Promise((resolve) => {
+        const bgImg = new Image();
+        bgImg.onload = function() {
+          const op = (parseInt(document.getElementById('bgPhotoOpacity').value || '25', 10)) / 100;
+          ctx.save();
+          ctx.globalAlpha = op;
+          const scale = Math.max(w / bgImg.width, h / bgImg.height);
+          const drawW = bgImg.width * scale;
+          const drawH = bgImg.height * scale;
+          ctx.drawImage(bgImg, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+          ctx.restore();
+          resolve();
+        };
+        bgImg.onerror = resolve;
+        bgImg.src = bgPhotoDataUrl;
+      });
+    }
+
+    if (customFrameDataUrl) {
+      await new Promise((resolve) => {
+        const frameImg = new Image();
+        frameImg.onload = function() {
+          ctx.drawImage(frameImg, 0, 0, w, h);
+          resolve();
+        };
+        frameImg.onerror = resolve;
+        frameImg.src = customFrameDataUrl;
+      });
+    } else {
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(30, 30, w - 60, h - 60);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(46, 46, w - 92, h - 92);
+    }
+
+    ctx.textAlign = 'center';
+    let y = 108;
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = fnt.title;
+    ctx.fillText('UNDANGAN ' + document.getElementById('kategori').value.toUpperCase(), w / 2, y);
+    y += 46;
+
+    const guestTarget = customGuestName || document.getElementById('tamu').value;
+    ctx.fillStyle = currentTheme === 'darkgold' ? '#cbd5e1' : '#475569';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Kepada Yth:', w / 2, y);
+    y += 30;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = 'bold 25px sans-serif';
+    ctx.fillText(guestTarget, w / 2, y);
+    y += 46;
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = fnt.script;
+    y = wrapText(ctx, document.getElementById('salam').value, w / 2, y, 640, 28);
+    y += 8;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = fnt.body;
+    y = wrapText(ctx, document.getElementById('pengantar').value, w / 2, y, 630, 27);
+    y += 24;
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = fnt.main;
+    const namaTampil = fnt.upper
+      ? document.getElementById('namaUtama').value.toUpperCase()
+      : document.getElementById('namaUtama').value;
+    y = wrapText(ctx, namaTampil, w / 2, y, 640, 44);
+    y += 6;
+
+    ctx.fillStyle = currentTheme === 'darkgold' ? '#e2e8f0' : '#334155';
+    ctx.font = '19px sans-serif';
+    y = wrapText(ctx, document.getElementById('keluarga').value, w / 2, y, 620, 26);
+    y += 26;
+
+    ctx.fillStyle = pal.cardBg;
+    ctx.fillRect(80, y - 16, w - 160, 245);
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(80, y - 16, w - 160, 245);
+
+    y += 18;
+    ctx.fillStyle = pal.accent;
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('📅 ' + document.getElementById('tanggal').value, w / 2, y);
+    y += 32;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '19px sans-serif';
+    ctx.fillText(document.getElementById('sesi1').value, w / 2, y);
+    y += 26;
+
+    const sesi2 = document.getElementById('sesi2').value.trim();
+    if (sesi2) {
+      ctx.fillText(sesi2, w / 2, y);
+      y += 28;
+    }
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('📍 ' + document.getElementById('tempat').value, w / 2, y);
+    y += 26;
+
+    ctx.fillStyle = currentTheme === 'darkgold' ? '#e2e8f0' : '#334155';
+    ctx.font = '18px sans-serif';
+    y = wrapText(ctx, document.getElementById('alamat').value, w / 2, y, 580, 24);
+
+    y += 34;
+    ctx.fillStyle = pal.text;
+    ctx.font = fnt.body;
+    y = wrapText(ctx, document.getElementById('penutup').value, w / 2, y, 630, 25);
+    y += 18;
+
+    const showQr = document.getElementById('showQrMaps').checked;
+    if (showQr) {
+      const qrSize = 118;
+      const qrX = (w - qrSize) / 2;
+      const qrY = Math.min(y, h - 220);
+
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+      MiniQR.drawToCanvas(ctx, getMapsQrUrl(), qrX, qrY, qrSize, '#0f172a');
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('SCAN QR LOKASI MAPS', w / 2, qrY + qrSize + 20);
+
+      ctx.font = fnt.script;
+      ctx.fillText('Hormat Kami: ' + document.getElementById('hormatKami').value, w / 2, qrY + qrSize + 48);
+    } else {
+      ctx.fillStyle = pal.accent;
+      ctx.font = fnt.script;
+      ctx.fillText('Hormat Kami,', w / 2, y);
+      y += 28;
+      ctx.fillText(document.getElementById('hormatKami').value, w / 2, y);
+    }
+  }
+
+  
+
+  async function shareOrDownloadImage(guestName = null) {
+    await drawCard(guestName);
+    const canvas = document.getElementById('canvasPreview');
+    const safeName = (guestName || 'Undangan').replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `Undangan_${safeName}.png`;
+
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Kartu Undangan', text: buildWhatsAppText(guestName) });
+          return;
+        } catch (err) {}
+      }
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+    }, 'image/png');
+  }
+
+  function buildWhatsAppText(customGuest = null) {
+    const tamu = customGuest || document.getElementById('tamu').value;
+    const salam = document.getElementById('salam').value;
+    const pengantar = document.getElementById('pengantar').value;
+    const nama = document.getElementById('namaUtama').value;
+    const keluarga = document.getElementById('keluarga').value;
+    const tanggal = document.getElementById('tanggal').value;
+    const sesi1 = document.getElementById('sesi1').value;
+    const sesi2 = document.getElementById('sesi2').value;
+    const tempat = document.getElementById('tempat').value;
+    const alamat = document.getElementById('alamat').value;
+    const maps = document.getElementById('maps').value.trim();
+    const dresscode = document.getElementById('dresscode').value;
+    const penutup = document.getElementById('penutup').value;
+    const hormat = document.getElementById('hormatKami').value;
+
+    let msg = `Kepada Yth.\n*${tamu}*\n\n_${salam}_\n\n${pengantar}\n\n*${nama}*\n(${keluarga})\n\n*Waktu & Tempat Pelaksanaan:*\n📅 Hari/Tanggal: ${tanggal}\n⏰ Waktu: ${sesi1}${sesi2 ? ' | ' + sesi2 : ''}\n📍 Tempat: ${tempat}\n🏠 Alamat: ${alamat}\n`;
+    if (dresscode) msg += `👔 Catatan: ${dresscode}\n`;
+    msg += `🗺 Lokasi Maps: ${maps || getMapsQrUrl()}\n`;
+    msg += `\n${penutup}\n\nHormat kami,\n*${hormat}*`;
+    return msg;
+  }
+
+    function shareWhatsApp(customGuest = null) {
+    const rawText = buildWhatsAppText(customGuest);
+    const encoded = encodeURIComponent(rawText);
+
+    // Otomatis salin teks ke clipboard sebagai cadangan
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(rawText).catch(() => {});
+    }
+
+    // 1. Jika perangkat mendukung Web Share API (Android modern), buka menu pilih aplikasi (WhatsApp/WA Bisnis/dll)
+    if (navigator.share) {
+      navigator.share({
+        title: 'Undangan Digital',
+        text: rawText
+      }).catch(() => {
+        window.location.href = 'https://whatsapp.com' + encoded;
+      });
+      return;
+    }
+
+    // 2. Fallback langsung ke URL WhatsApp (bekerja di WebView Android & Browser)
+    window.location.href = 'https://whatsapp.com' + encoded;
+  }
+
+  function copyInvitationText() {
+    navigator.clipboard.writeText(buildWhatsAppText()).then(() => alert('Teks undangan berhasil disalin!'));
+  }
+
+  function saveGuests() {
+    localStorage.setItem('undangan_guests_v1', document.getElementById('guestListInput').value);
+  }
+
+  function renderGuestButtons() {
+    saveGuests();
+    const raw = document.getElementById('guestListInput').value;
+    const names = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+    const container = document.getElementById('guestResults');
+    container.innerHTML = '';
+
+    if (names.length === 0) {
+      container.innerHTML = '<p style="font-size:0.82rem;color:#64748b;margin-top:10px;">Belum ada daftar nama tamu yang dimasukkan.</p>';
+      return;
+    }
+
+    names.forEach(name => {
+      const div = document.createElement('div');
+      div.className = 'guest-item';
+      const escaped = name.replace(/'/g, "\\'");
+      div.innerHTML = `<div class="guest-name">${name}</div>
+        <div class="guest-actions">
+          <button type="button" class="btn-mini-img" onclick="shareOrDownloadImage('${escaped}')">📤 PNG</button>
+          <button type="button" class="btn-mini-wa" onclick="shareWhatsApp('${escaped}')">📲 WA</button>
+        </div>`;
+      container.appendChild(div);
+    });
+  }
+  function renderChecklist() {
+    let list = JSON.parse(localStorage.getItem('undangan_checklist_v1'));
+    if (!list) {
+      list = defaultChecklist;
+      localStorage.setItem('undangan_checklist_v1', JSON.stringify(list));
+    }
+    const container = document.getElementById('checklistContainer');
+    container.innerHTML = '';
+    list.forEach((item, idx) => {
+      const label = document.createElement('label');
+      label.className = 'checklist-item' + (item.done ? ' done' : '');
+      label.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${idx})" /><span>${item.text}</span>`;
+      container.appendChild(label);
+    });
+  }
+
+  function toggleChecklist(idx) {
+    const list = JSON.parse(localStorage.getItem('undangan_checklist_v1')) || defaultChecklist;
+    list[idx].done = !list[idx].done;
+    localStorage.setItem('undangan_checklist_v1', JSON.stringify(list));
+    renderChecklist();
+  }
+
+  loadData();
+</script>
+</body>
+</html>
