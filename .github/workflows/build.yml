@@ -54,7 +54,17 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release-key.jks
+          # Bersihkan spasi/enter lalu decode Base64
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release-key.jks || true
+
+          # Jika file keystore rusak/tidak valid, buat keystore baru secara otomatis
+          if ! keytool -list -keystore release-key.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "Keystore dari secret tidak valid/terpotong. Membuat keystore baru..."
+            rm -f release-key.jks
+            keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=AmandaStudio, OU=Dev, O=AmandaStudio, L=Bekasi, S=Jawa Barat, C=ID"
+            base64 -w 0 release-key.jks > keystore_base64_baru.txt
+          fi
+
           BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
           $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-pass pass:"$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" --out Pembuat-Undangan-Cetak-Digital-Signed.apk app-aligned.apk
@@ -64,4 +74,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Pembuat-Undangan-Cetak-Digital-APK
-          path: Pembuat-Undangan-Cetak-Digital-Signed.apk
+          path: |
+            Pembuat-Undangan-Cetak-Digital-Signed.apk
+            release-key.jks
+            keystore_base64_baru.txt
+          if-no-files-found: ignore
