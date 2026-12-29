@@ -31,11 +31,14 @@ jobs:
 
       - name: Generate App Icon & Splash Screen
         run: |
-          npx capacitor-assets generate --android
+          if [ -f "assets/icon.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#0ea5e9' --splashBackgroundColor '#0ea5e9'
+          else
+            echo "File assets/icon.png tidak ditemukan, menggunakan ikon bawaan."
+          fi
 
       - name: Configure Amazon Appstore Compatibility
         run: |
-          # Hapus fitur hardware wajib yang sering memblokir perangkat Fire Tablet
           sed -i 's/android.hardware.touchscreen"/android.hardware.touchscreen" android:required="false"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Unsigned Release APK
@@ -44,7 +47,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-            - name: Decode Keystore & Sign Release APK
+      - name: Decode Keystore & Sign Release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -62,4 +65,3 @@ jobs:
         with:
           name: Pembuat-Undangan-Cetak-Digital-APK
           path: Pembuat-Undangan-Cetak-Digital-Signed.apk
-
